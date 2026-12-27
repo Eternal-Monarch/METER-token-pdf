@@ -3,96 +3,196 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Meter token PDF</title>
-<meta name="claude:search" content="Paste a prepaid electricity meter recharge message from bKash and get only the 20-digit tokens, numbered in entry order. Download them as a compact PDF with a chosen number of tokens per row.">
+<title>Electric prepaid meter token PDF</title>
+<meta name="claude:search" content="Paste a prepaid electricity meter recharge message, add customer and address details, and get only the tokens as numbered rows. Download a centred A4 PDF. Has light and dark themes.">
 <style>
-:root{--bg:#eef2f0;--card:#fff;--ink:#14231d;--mute:#53655d;--line:#b9c7c0;--act:#0b6b50;--on:#fff;box-sizing:border-box;color-scheme:light;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+:root{--bg:#eef2f0;--card:#fff;--ink:#14231d;--mute:#53655d;--line:#b9c7c0;--act:#0b6b50;--on:#fff;box-sizing:border-box;color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101815;--card:#18231f;--ink:#e6efea;--mute:#9db0a7;--line:#3a4c44;--act:#5fd0a9;--on:#06231a;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#101815;--card:#18231f;--ink:#e6efea;--mute:#9db0a7;--line:#3a4c44;--act:#5fd0a9;--on:#06231a;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+body{margin:0;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
 main{max-width:760px;margin:auto;padding:20px 16px}
-h1{font-size:1.5rem;margin:0 0 4px}p{margin:0 0 12px;color:var(--mute)}
-input,textarea,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px}
-textarea{width:100%;height:170px}
-.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
-button{background:var(--act);color:var(--on);border-color:var(--act);font-weight:700;cursor:pointer}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:1.6rem;margin:0}h2{font-size:1.05rem;margin:22px 0 8px}p{color:var(--mute);margin:4px 0}
+input,textarea,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%;min-width:0}
+textarea{height:150px}
+label{display:block;font-size:.9rem;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.wide{grid-column:1/-1}
+button{width:auto;cursor:pointer;font-weight:700}
+#pdf{width:100%;margin:18px 0 6px;background:var(--act);color:var(--on);border-color:var(--act);padding:14px}
 button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid var(--act);outline-offset:2px}
-#out{overflow-x:auto;font-weight:700;text-align:center}
-#pfoot{text-align:center;font-weight:700}
-.group{display:grid;gap:8px;margin-bottom:20px;justify-content:safe center}
-.t{background:var(--card);border:1px dashed var(--line);padding:8px 10px;font:700 1.05rem ui-monospace,Consolas,monospace;white-space:nowrap}
-.t span{color:var(--mute);margin-right:8px}
+#out{display:grid;gap:8px;margin-top:12px}
+.t{background:var(--card);border:1px dashed var(--line);border-radius:8px;padding:10px;text-align:center}
+.t small{display:block;color:var(--mute)}
+.t b{font:700 clamp(1rem,4.6vw,1.6rem) ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+body{min-height:100vh;background:linear-gradient(135deg,var(--bg),var(--card));position:relative}
+body::before,body::after{content:"";position:fixed;width:60vmax;height:60vmax;border-radius:50%;z-index:-1;filter:blur(70px);opacity:.35;animation:flow 16s ease-in-out infinite alternate}
+body::before{background:#2dd4a8;top:-20vmax;left:-20vmax}
+body::after{background:#4f8df7;bottom:-25vmax;right:-20vmax;animation-delay:-8s}
+@keyframes flow{to{transform:translate(12vw,10vh) scale(1.15)}}
+.glass{background:color-mix(in srgb,var(--card) 55%,transparent);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid color-mix(in srgb,var(--line) 60%,transparent);border-radius:20px;padding:16px;margin-top:16px;box-shadow:inset 0 1px 0 #ffffff55,0 10px 30px #0002;animation:rise .5s ease both}
+.glass h2{margin-top:0}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+input,textarea,select,button{transition:border-color .2s,box-shadow .2s,transform .15s}
+input:focus,textarea:focus,select:focus{box-shadow:0 0 0 4px color-mix(in srgb,var(--act) 25%,transparent)}
+button:not(:disabled):hover{transform:translateY(-2px)}
+button:not(:disabled):active{transform:scale(.97)}
+#out canvas{width:100%;height:auto;border-radius:8px;box-shadow:0 8px 28px #0004;animation:rise .35s ease}
+@media(prefers-reduced-motion:reduce){*,body::before,body::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <main>
-<h1>Meter token PDF</h1>
+<header><h1>Electric prepaid meter token</h1><button id="theme" type="button">Dark theme</button></header>
 <p>Paste the recharge message. Only the tokens are kept.</p>
+<section class="glass"><h2>Customer details</h2><button type="button" id="resetInfo">Reset user information</button>
+<div class="grid" id="info">
+<label>Name<input data-l="Name" autocomplete="name"></label>
+<label>Payment method<select data-l="Payment method"><option value="">Select</option><option>bKash</option><option>Nagad</option><option>Rocket</option><option>Bank card</option><option>Cash</option><option>Other</option></select></label>
+<label>TRX number<input data-l="TRX no"></label>
+<label>Month<select data-l="Month" id="month"><option value="">Select</option></select></label>
+<label>Date<input type="date" data-l="Date"></label>
+<label class="wide">Home address<input data-l="Home address" autocomplete="street-address"></label>
+<label>PO box<input data-l="PO box"></label>
+<label>District<input data-l="District"></label>
+<label>Town<input data-l="Town"></label>
+<label>City<input data-l="City"></label>
+</div></section>
+<section class="glass"><h2>Electric prepaid meter token</h2><button type="button" id="resetToken">Reset meter tokens</button>
 <textarea id="in" aria-label="Recharge message" placeholder="1111-2222-3333-4444-5555, 6666-7777-8888-9999-0000, SquNo:…"></textarea>
-<div class="bar">
-<label>Tokens per row <select id="per"><option selected>1</option><option>2</option><option>3</option></select></label>
-<label>Text size <select id="size"><option>16</option><option>20</option><option selected>24</option><option>28</option><option>31</option></select></label>
-<label>Footer <input id="foot" value="© 2026. All rights reserved."></label>
+<div class="grid"><label>PDF design<select id="design"><option value="0">Ocean invoice</option><option value="1">Royal purple</option><option value="2">Sunset centre</option><option value="3">Clean black and white</option><option value="4">Gold frame</option></select></label>
+<label>Information text size<input id="fi" type="range" min="14" max="50" value="32"></label>
+<label>Meter token size<input id="ft" type="range" min="50" max="100" value="100"></label>
+<label>Tokens in each row<input id="per" type="number" min="1" max="10" value="5" inputmode="numeric"></label>
+<label>PDF footer<input id="foot" value=""></label></div>
 <button id="pdf" disabled>Download PDF</button>
-<span id="status" role="status"></span>
-</div>
-<div id="out"></div>
-<div id="pfoot"></div>
+<p id="status" role="status"></p></section>
+<section class="glass"><h2>A4 page preview</h2><div id="out"></div></section>
+<p style="text-align:center">Developer: Subhasish Dutta<br>© <span id="year"></span></p>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
-const $=id=>document.getElementById(id);
-let groups=[];
+const $=id=>document.getElementById(id),root=document.documentElement;
+'January February March April May June July August September October November December'.split(' ').forEach(m=>$('month').add(new Option(m)));
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+const label=()=>$('theme').textContent=isDark()?'Light theme':'Dark theme';
+try{const s=localStorage.getItem('theme');if(s)root.dataset.theme=s}catch(e){}
+label();
+$('theme').onclick=()=>{root.dataset.theme=isDark()?'light':'dark';label();try{localStorage.setItem('theme',root.dataset.theme)}catch(e){}};
+let tokens=[];
+const year=new Date().getFullYear();
+$('year').textContent=year;$('foot').value=`© ${year}. All rights reserved.`;
+$('resetInfo').onclick=()=>{document.querySelectorAll('#info [data-l]').forEach(e=>e.value='');render()};
+$('resetToken').onclick=()=>{$('in').value='';render()};
+const THEMES=[
+ {a:'#0b2b3c',b:'#0b8a68',t:'#e8f6f1',h:'band',r:16},
+ {a:'#35165c',b:'#8b3fc4',t:'#f3ebfb',h:'band',r:40},
+ {a:'#8a1c3c',b:'#e8662a',t:'#fff0e6',h:'centre',r:28},
+ {a:'#000000',b:'#444444',t:'#f2f2f2',h:'line',r:0},
+ {a:'#1c1a17',b:'#8a6a14',t:'#fbf5e3',h:'frame',r:8}];
+// A token is 16 or more digits, so meter numbers and amounts are ignored.
 function parse(text){
-  const seen=new Set();
-  return text.split(/SquNo/i).map(part=>(part.match(/(?<!\d)(?:\d{4}[- ]){4}\d{4}(?!\d)|(?<!\d)\d{20}(?!\d)/g)||[])
-    .map(t=>t.replace(/\D/g,'').match(/\d{4}/g).join('-'))
-    .filter(t=>!seen.has(t)&&seen.add(t))).filter(g=>g.length);
+  const found=text.match(/(?<!\d)(?:\d+(?:-\d+)+|(?:\d{4} ){3,}\d{1,4}|\d{16,})(?!\d)/g)||[];
+  return [...new Set(found.map(t=>t.replace(/\D/g,'')).filter(d=>d.length>=16).map(d=>d.match(/\d{1,4}/g).join('-')))];
 }
 function render(){
-  groups=parse($('in').value);
-  const per=+$('per').value,n=groups.reduce((a,g)=>a+g.length,0);
-  $('out').replaceChildren(...groups.map(g=>{
-    const d=document.createElement('div');d.className='group';
-    d.style.gridTemplateColumns=`repeat(${per},max-content)`;
-    g.forEach((t,i)=>{const c=document.createElement('div');c.className='t';
-      const s=document.createElement('span');s.textContent=i+1+'.';c.append(s,t);d.append(c);});
-    return d;
-  }));
-  const size=fit(per);
-  $('out').querySelectorAll('.t').forEach(c=>c.style.fontSize=size+'px');
-  $('pfoot').textContent=n?$('foot').value:'';
-  $('pdf').disabled=!n;
-  $('status').textContent=n?`${n} token${n>1?'s':''} found`+(size<+$('size').value?`. Size reduced to ${size} to fit ${per} per row`:''):($('in').value.trim()?'No 20-digit token found':'');
+  tokens=parse($('in').value);
+  $('out').replaceChildren(draw());
+  $('pdf').disabled=!tokens.length;
+  $('status').textContent=tokens.length?`${tokens.length} token${tokens.length>1?'s':''} found, all on one A4 page`:($('in').value.trim()?'No token of 16 or more digits found':'');
 }
-function fit(per){return Math.min(+$('size').value,[31,15,10][per-1])}
-$('in').oninput=$('foot').oninput=$('per').onchange=$('size').onchange=render;
+document.querySelector('main').addEventListener('input',render);
+// One canvas is one A4 page. Text shrinks until everything fits.
+function draw(scale=.75){
+  const th=THEMES[$('design').value];
+  const W=1654,H=2339,M=70,IW=W-2*M,c=document.createElement('canvas');c.width=W*scale;c.height=H*scale;
+  const x=c.getContext('2d'),NAVY=th.a,TEAL=th.b,MINT=th.t,GREY='#4d5a63';x.scale(scale,scale);
+  const per=Math.min(10,Math.max(1,parseInt($('per').value)||5));
+  const font=(s,f='system-ui,sans-serif',w=700)=>x.font=`${w} ${s}px ${f}`;
+  const box=(l,t,w,h,r,fill,line)=>{r=Math.max(0,Math.min(r,w/2,h/2));x.beginPath();x.moveTo(l+r,t);
+    x.arcTo(l+w,t,l+w,t+h,r);x.arcTo(l+w,t+h,l,t+h,r);x.arcTo(l,t+h,l,t,r);x.arcTo(l,t,l+w,t,r);x.closePath();
+    if(fill){x.fillStyle=fill;x.fill()}if(line){x.strokeStyle=line;x.lineWidth=2;x.stroke()}};
+  const text=(t,l,y,col,max)=>{x.fillStyle=col;x.fillText(t,l,y,max)};
+  x.textBaseline='middle';x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  const grad=x.createLinearGradient(0,0,W,0);grad.addColorStop(0,NAVY);grad.addColorStop(1,TEAL);
+  const header=cap=>{
+    const F=(n,w)=>font(Math.min(n,cap),undefined,w),dark=th.h==='band'||th.h==='centre';
+    if(dark){x.fillStyle=grad;x.fillRect(0,0,W,220);x.fillStyle='#f5b83d';x.fillRect(0,220,W,10)}
+    if(th.h==='line'){x.fillStyle=NAVY;x.fillRect(M,215,IW,8)}
+    if(th.h==='frame'){box(30,30,W-60,H-60,8,null,TEAL);box(42,42,W-84,H-84,4,null,TEAL)}
+    const centred=th.h==='centre'||th.h==='frame';x.textAlign=centred?'center':'left';
+    F(64);text('Electric Prepaid Meter Token',centred?W/2:M,100,dark?'#fff':NAVY,centred?IW:IW-220);
+    F(30,400);text(`${tokens.length} token${tokens.length===1?'':'s'}`,centred?W/2:M,170,dark?'#fff':TEAL);
+    x.textAlign='left';
+  };
+  const items=[...document.querySelectorAll('#info [data-l]')].filter(e=>e.value.trim()).map(e=>[e.dataset.l,e.value.trim()]);
+  const wrap=(t,w)=>{const out=[];let line='';
+    for(const ch of t){if(line&&x.measureText(line+ch).width>w){const k=line.lastIndexOf(' ');
+      if(k>0){out.push(line.slice(0,k));line=line.slice(k+1)}else{out.push(line);line=''}}line+=ch}
+    out.push(line);return out};
+  const tokenSize=top=>{if(!tokens.length)return 130;
+    const n=Math.ceil(tokens.length/per),cw=IW/per,ch=Math.min(560,(H-140-top)/n),h=ch-Math.min(12,ch*.08),w=cw-Math.min(12,ch*.08);
+    return Math.min(...tokens.map(t=>{const g=t.split('-');font(100,'Courier New,monospace');let best=0;
+      for(let k=1;k<=g.length;k++){const L=[];for(let j=0;j<g.length;j+=k)L.push(g.slice(j,j+k).join('-'));
+        best=Math.max(best,Math.min(130,(w-14)*100/Math.max(...L.map(v=>x.measureText(v).width)),(h-Math.min(46,h*.2)-8)/(L.length*1.05)))}
+      return best}))};
+  let fs=+$('fi').value+1,rows,total,tok;
+  do{fs--;font(fs);rows=[];let cur=[],used=0;
+    for(const [l,v] of items){
+      const span=x.measureText(v).width>IW/3-40?3:1;
+      if(used+span>3){rows.push(cur);cur=[];used=0}
+      cur.push({l,span,lines:wrap(v,IW*span/3-40)});used+=span;
+    }
+    if(cur.length)rows.push(cur);
+    total=rows.reduce((a,r)=>a+Math.max(...r.map(i=>i.lines.length))*fs*1.25+fs*1.7,0);
+  tok=tokenSize(260+(rows.length?total+30:0));
+  }while((total>H*.4||fs>tok*.85)&&fs>6);
+  header(Math.max(14,tok*.9));
+  let y=260;
+  if(rows.length){
+    box(M,y,IW,total,18,MINT);
+    rows.forEach((r,n)=>{let l=M;
+      const h=Math.max(...r.map(i=>i.lines.length))*fs*1.25+fs*1.7;
+      r.forEach(i=>{font(fs*.7,undefined,400);text(i.l,l+20,y+fs*.75,GREY);font(fs);
+        i.lines.forEach((t,j)=>text(t,l+20,y+fs*1.8+j*fs*1.25,NAVY));l+=IW*i.span/3});
+      y+=h;if(n<rows.length-1){x.fillStyle='#bfe3d6';x.fillRect(M+20,y,IW-40,2)}
+    });
+    y+=30;
+  }
+  if(tokens.length){
+    const n=Math.ceil(tokens.length/per),cw=IW/per,ch=Math.min(560,(H-140-y)/n),gap=Math.min(12,ch*.08);
+    x.textAlign='center';
+    tokens.forEach((t,i)=>{
+      const l=M+(i%per)*cw+gap/2,top=y+Math.floor(i/per)*ch+gap/2,w=cw-gap,h=ch-gap,g=t.split('-'),bar=Math.min(46,h*.2);
+      box(l,top,w,h,th.r,th.h==='line'?'#fff':MINT,TEAL);box(l,top,w,bar,th.r,th.h==='line'?'#000':NAVY);
+      font(Math.min(bar*.62,tok*.6));text('Row no '+(i+1),l+w/2,top+bar/2,'#fff',w-8);
+      font(100,'Courier New,monospace');
+      let best={s:0};
+      for(let k=1;k<=g.length;k++){
+        const lines=[];for(let j=0;j<g.length;j+=k)lines.push(g.slice(j,j+k).join('-'));
+        const s=Math.min(130,(w-14)*100/Math.max(...lines.map(v=>x.measureText(v).width)),(h-bar-8)/(lines.length*1.05));
+        if(s>best.s)best={s,lines};
+      }
+      const s=best.s*$('ft').value/100,start=top+bar+(h-bar-best.lines.length*s*1.05)/2;
+      font(s,'Courier New,monospace');
+      best.lines.forEach((v,j)=>text(v,l+w/2,start+s*1.05*(j+.5),'#000'));
+    });
+  }
+  x.textAlign='center';
+  const fill=th.h==='band'||th.h==='centre';if(fill){x.fillStyle=grad;x.fillRect(0,H-110,W,110)}
+  font(Math.max(12,Math.min(28,tok*.8)));text('Enter the tokens in row number order',W/2,H-(fill?75:105),fill?'#fff':NAVY,IW);
+  font(Math.max(12,Math.min(22,tok*.7)),undefined,400);
+  text($('foot').value+'  Developer: Subhasish Dutta',W/2,H-(fill?35:68),fill?'#fff':NAVY,IW);
+  return c;
+}
+render();
 $('pdf').onclick=async()=>{
   if(!window.jspdf){$('status').textContent='PDF library did not load. Check your connection and reload.';return}
-  const doc=new jspdf.jsPDF(),per=+$('per').value,size=fit(per),w=Math.min(190/per,28*size*0.2117+6),h=size*0.353+8,left=(210-w*per)/2;
-  let y=16;
-  groups.forEach((g,k)=>{
-    if(y+h+4>280){doc.addPage();y=16}
-    doc.setFont('helvetica','bold').setFontSize(11);
-    doc.text('Meter tokens'+(groups.length>1?' - recharge '+(k+1):'')+' (enter in number order)',105,y,{align:'center'});
-    y+=4;
-    doc.setFont('courier','bold').setFontSize(size);
-    g.forEach((t,i)=>{
-      const col=i%per;
-      if(col===0&&i)y+=h;
-      if(y+h>280){doc.addPage();y=12}
-      doc.setLineDashPattern([1,1],0).rect(left+col*w,y,w,h);
-      doc.text(`${i+1}) ${t}`,left+col*w+w/2,y+h/2,{align:'center',baseline:'middle'});
-    });
-    y+=h+10;
-  });
-  for(let p=1;p<=doc.getNumberOfPages();p++){
-    doc.setPage(p);doc.setFont('helvetica','bold').setFontSize(10);
-    doc.text($('foot').value,105,289,{align:'center'});
-  }
   try{
+    const doc=new jspdf.jsPDF();
+    doc.addImage(draw(1.5).toDataURL('image/png'),'PNG',0,0,210,297,undefined,'FAST');
     const dl=window.claude&&claude.use?await claude.use('downloads'):null;
     if(dl)await dl.save({filename:'meter-tokens.pdf',data:doc.output('blob')});
     else if(window.claude&&claude.use)$('status').textContent='Downloading is not available in this view.';
@@ -102,6 +202,3 @@ $('pdf').onclick=async()=>{
 </script>
 </body>
 </html>
-
-
-
