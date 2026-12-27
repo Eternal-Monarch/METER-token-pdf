@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meter token PDF</title>
+<meta name="claude:search" content="Paste a prepaid electricity meter recharge message from bKash and get only the 20-digit tokens, numbered in entry order. Download them as a compact PDF with a chosen number of tokens per row.">
+<style>
+:root{--bg:#eef2f0;--card:#fff;--ink:#14231d;--mute:#53655d;--line:#b9c7c0;--act:#0b6b50;--on:#fff;box-sizing:border-box;color-scheme:light;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101815;--card:#18231f;--ink:#e6efea;--mute:#9db0a7;--line:#3a4c44;--act:#5fd0a9;--on:#06231a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101815;--card:#18231f;--ink:#e6efea;--mute:#9db0a7;--line:#3a4c44;--act:#5fd0a9;--on:#06231a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:20px 16px}
+h1{font-size:1.5rem;margin:0 0 4px}p{margin:0 0 12px;color:var(--mute)}
+input,textarea,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px}
+textarea{width:100%;height:170px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+button{background:var(--act);color:var(--on);border-color:var(--act);font-weight:700;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+#out{overflow-x:auto;font-weight:700;text-align:center}
+#pfoot{text-align:center;font-weight:700}
+.group{display:grid;gap:8px;margin-bottom:20px;justify-content:safe center}
+.t{background:var(--card);border:1px dashed var(--line);padding:8px 10px;font:700 1.05rem ui-monospace,Consolas,monospace;white-space:nowrap}
+.t span{color:var(--mute);margin-right:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Meter token PDF</h1>
+<p>Paste the recharge message. Only the tokens are kept.</p>
+<textarea id="in" aria-label="Recharge message" placeholder="1111-2222-3333-4444-5555, 6666-7777-8888-9999-0000, SquNo:…"></textarea>
+<div class="bar">
+<label>Tokens per row <select id="per"><option selected>1</option><option>2</option><option>3</option></select></label>
+<label>Text size <select id="size"><option>16</option><option>20</option><option selected>24</option><option>28</option><option>31</option></select></label>
+<label>Footer <input id="foot" value="© 2026. All rights reserved."></label>
+<button id="pdf" disabled>Download PDF</button>
+<span id="status" role="status"></span>
+</div>
+<div id="out"></div>
+<div id="pfoot"></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let groups=[];
+function parse(text){
+  const seen=new Set();
+  return text.split(/SquNo/i).map(part=>(part.match(/(?<!\d)(?:\d{4}[- ]){4}\d{4}(?!\d)|(?<!\d)\d{20}(?!\d)/g)||[])
+    .map(t=>t.replace(/\D/g,'').match(/\d{4}/g).join('-'))
+    .filter(t=>!seen.has(t)&&seen.add(t))).filter(g=>g.length);
+}
+function render(){
+  groups=parse($('in').value);
+  const per=+$('per').value,n=groups.reduce((a,g)=>a+g.length,0);
+  $('out').replaceChildren(...groups.map(g=>{
+    const d=document.createElement('div');d.className='group';
+    d.style.gridTemplateColumns=`repeat(${per},max-content)`;
+    g.forEach((t,i)=>{const c=document.createElement('div');c.className='t';
+      const s=document.createElement('span');s.textContent=i+1+'.';c.append(s,t);d.append(c);});
+    return d;
+  }));
+  const size=fit(per);
+  $('out').querySelectorAll('.t').forEach(c=>c.style.fontSize=size+'px');
+  $('pfoot').textContent=n?$('foot').value:'';
+  $('pdf').disabled=!n;
+  $('status').textContent=n?`${n} token${n>1?'s':''} found`+(size<+$('size').value?`. Size reduced to ${size} to fit ${per} per row`:''):($('in').value.trim()?'No 20-digit token found':'');
+}
+function fit(per){return Math.min(+$('size').value,[31,15,10][per-1])}
+$('in').oninput=$('foot').oninput=$('per').onchange=$('size').onchange=render;
+$('pdf').onclick=async()=>{
+  if(!window.jspdf){$('status').textContent='PDF library did not load. Check your connection and reload.';return}
+  const doc=new jspdf.jsPDF(),per=+$('per').value,size=fit(per),w=Math.min(190/per,28*size*0.2117+6),h=size*0.353+8,left=(210-w*per)/2;
+  let y=16;
+  groups.forEach((g,k)=>{
+    if(y+h+4>280){doc.addPage();y=16}
+    doc.setFont('helvetica','bold').setFontSize(11);
+    doc.text('Meter tokens'+(groups.length>1?' - recharge '+(k+1):'')+' (enter in number order)',105,y,{align:'center'});
+    y+=4;
+    doc.setFont('courier','bold').setFontSize(size);
+    g.forEach((t,i)=>{
+      const col=i%per;
+      if(col===0&&i)y+=h;
+      if(y+h>280){doc.addPage();y=12}
+      doc.setLineDashPattern([1,1],0).rect(left+col*w,y,w,h);
+      doc.text(`${i+1}) ${t}`,left+col*w+w/2,y+h/2,{align:'center',baseline:'middle'});
+    });
+    y+=h+10;
+  });
+  for(let p=1;p<=doc.getNumberOfPages();p++){
+    doc.setPage(p);doc.setFont('helvetica','bold').setFontSize(10);
+    doc.text($('foot').value,105,289,{align:'center'});
+  }
+  try{
+    const dl=window.claude&&claude.use?await claude.use('downloads'):null;
+    if(dl)await dl.save({filename:'meter-tokens.pdf',data:doc.output('blob')});
+    else if(window.claude&&claude.use)$('status').textContent='Downloading is not available in this view.';
+    else doc.save('meter-tokens.pdf');
+  }catch(e){$('status').textContent='PDF was not saved. Press Download PDF to try again.'}
+};
+</script>
+</body>
+</html>
